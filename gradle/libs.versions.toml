@@ -1,10 +1,10 @@
 [versions]
 javapoet = "1.13.0"
-micronaut = "5.2.23"
+micronaut = "5.3.2"
 micronaut-picocli = "6.1.0"
 # The Micronaut platform of the class path corpus that aot-bytecode's classPathCorpusTest transforms: the one
 # micronaut-runner's sample applications use, so that its counts compare with micronaut-runner's.
-corpus-micronaut-platform = "5.1.5"
+corpus-micronaut-platform = "5.2.10"
 # The Logback that aot-logback's front end is compiled against and its differential tests run on. It has to be
 # inside LogbackPrecompiler's tested range, which the Logback of the Micronaut catalog is not yet. Widen that
 # range only by testing another version here.
