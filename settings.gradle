@@ -25,6 +25,7 @@ include("aot-bytecode")
 include("aot-logback")
 include("aot-service-index")
 include("doc-examples:example-java")
+include("doc-examples:example-scala")
 
 micronautBuild {
     importMicronautCatalog()
