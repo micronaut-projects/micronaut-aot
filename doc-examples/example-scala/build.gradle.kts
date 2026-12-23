@@ -57,6 +57,8 @@ tasks.withType<ScalaCompile>().configureEach {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // ApplicationTest checks that an application context does not read it
+    environment("EXAMPLE_CONFIGURER_VARIABLE", "present")
     val applicationRuntime: FileCollection = logbackApplicationRuntime
     inputs.files(applicationRuntime).withPropertyName("logbackApplicationRuntime")
         .withNormalizer(ClasspathNormalizer::class)
