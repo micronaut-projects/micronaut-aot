@@ -1,5 +1,6 @@
 plugins {
     scala
+    jacoco
 }
 
 repositories {
@@ -65,4 +66,14 @@ tasks.withType<Test>().configureEach {
     doFirst {
         systemProperty("example.logback.runtimeClasspath", applicationRuntime.asPath)
     }
+}
+
+tasks.jacocoTestReport {
+    reports {
+        xml.required.set(true)
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.jacocoTestReport)
 }
