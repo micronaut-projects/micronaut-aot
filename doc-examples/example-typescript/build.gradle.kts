@@ -26,8 +26,14 @@ tasks.withType<Test>().configureEach {
     environment("EXAMPLE_CONFIGURER_VARIABLE", "present")
 }
 
-// Only the TypeScript tests use the Java class of this project, so Sonar would report it as uncovered code. The root
-// project adds the extension after this project is evaluated, and its type is not on the class path of this script.
+// The TypeScript tests cover this Java class, but Sonar gets no coverage from them. The root project adds the extension
+// after this project is evaluated, and its type is not on the class path of this script.
 gradle.projectsEvaluated {
-    project.extensions.findByName("sonar")?.withGroovyBuilder { setProperty("skipProject", true) }
+    project.extensions.findByName("sonar")?.withGroovyBuilder {
+        "properties"(Action<Any> {
+            withGroovyBuilder {
+                "property"("sonar.coverage.exclusions", "**/example/configurer/MyConfigurer.java")
+            }
+        })
+    }
 }
