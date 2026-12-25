@@ -101,6 +101,8 @@ val corpusClassPaths = corpusApplications.map { (application, modules) ->
     val configuration = configurations.create("corpus" + application.split('-')
         .joinToString("") { part -> part.replaceFirstChar { it.uppercase() } }) {
         isCanBeConsumed = false
+        // The released jars matter: a micronaut-core built from source must not replace them
+        resolutionStrategy.useGlobalDependencySubstitutionRules.set(false)
         attributes {
             attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
             attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
@@ -145,6 +147,8 @@ tasks.register<Test>("classPathCorpusTest") {
 // check: the "Class path corpus" workflow runs it.
 val endToEndProcessor = configurations.create("endToEndProcessor") {
     isCanBeConsumed = false
+    // The released jars matter: a micronaut-core built from source must not replace them
+    resolutionStrategy.useGlobalDependencySubstitutionRules.set(false)
     attributes {
         attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
         attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
