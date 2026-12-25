@@ -80,7 +80,7 @@ class PublishedMetadataTest {
 
         List<String> names = new ArrayList<>();
         for (String entry : classpath.split(File.pathSeparator)) {
-            names.add(Path.of(entry).getFileName().toString().replaceAll("-[0-9][^-]*\\.jar$", ""));
+            names.add(Path.of(entry).getFileName().toString().replaceAll("-[0-9].*\\.jar$", ""));
         }
         assertEquals(List.of("micronaut-core", "jspecify"), names, classpath);
     }

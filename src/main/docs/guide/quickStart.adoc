@@ -64,13 +64,23 @@ This is how the AOT compiler will "know" about particular application context cu
 Therefore, it is critical to understand that the AOT compiler cannot figure out arbitrary application context customizations.
 For example, in the following code:
 
-snippet::example.opaque.Application[project-base="doc-examples/example", source="main", indent="0", tags="class"]
+snippet::example.opaque.Application[project-base="doc-examples/example", source="main", indent="0", tags="class", languages="java,typescript"]
 
 there's an `environmentPropertySource()` call which is _opaque_ to the AOT compiler: it cannot know that the application is configured that way (for this it would actually have to _start_ the application and perform runtime interception which would be too expensive or impossible).
 
 Therefore, all customizations need to be done using a different pattern:
 
-snippet::example.configurer.Application[project-base="doc-examples/example", source="main", indent="0", tags="class"]
+[.lang-java]
+--
+snippet::example.configurer.Application[project-base="doc-examples/example", source="main", indent="0", tags="class", languages="java"]
+--
+
+[.lang-typescript]
+--
+In a TypeScript application, write the configurer in Java, next to your TypeScript sources. It runs before there is an application context, and so before there is an event loop that a TypeScript class could run on:
+
+snippet::example.configurer.MyConfigurer[project="doc-examples/example-typescript", source="main", indent="0", tags="class", languages="java"]
+--
 
 Because `@ContextConfigurer` makes sure that _any_ application context created will see the customizer applied, the application context created by the AOT compiler for its internal use _will_ see the customizations.
 
