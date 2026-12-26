@@ -331,6 +331,19 @@ For example, in the following code:</p>
 }</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">class Application
+
+object Application:
+
+  def main(args: Array[String]): Unit =
+    Micronaut.build(args*)
+      .environmentPropertySource(false)
+      .mainClass(classOf[Application])
+      .start()</code></pre>
+</div>
+</div>
 <div class="paragraph">
 <p>there&#8217;s an <code>environmentPropertySource()</code> call which is <em>opaque</em> to the AOT compiler: it cannot know that the application is configured that way (for this it would actually have to <em>start</em> the application and perform runtime interception which would be too expensive or impossible).</p>
 </div>
@@ -352,6 +365,21 @@ For example, in the following code:</p>
         Micronaut.run(Application.class, args);
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">class Application
+
+object Application:
+
+  @ContextConfigurer
+  class MyConfigurer extends ApplicationContextConfigurer:
+    override def configure(context: ApplicationContextBuilder): Unit =
+      context.environmentPropertySource(false)
+
+  def main(args: Array[String]): Unit =
+    Micronaut.run(classOf[Application], args*)</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -402,7 +430,7 @@ For example, in the following code:</p>
 A code generator needs to implement the <code>AOTCodeGenerator</code> interface and be annotated with <code>@AOTModule</code>.</p>
 </div>
 <div class="paragraph">
-<p>The implementation class should be compiled from the regular Java source root of an AOT optimizer module, for example <code>src/main/java</code>.
+<p>The implementation class should be compiled from the regular source root of an AOT optimizer module, for example <code>src/main/java</code> for Java or <code>src/main/scala</code> for Scala.
 Register the generator with Java&#8217;s <code>ServiceLoader</code> mechanism by adding its fully qualified class name to <code>src/main/resources/META-INF/services/io.micronaut.aot.core.AOTCodeGenerator</code>.
 Build tool integrations load optimizer modules from the AOT optimizer classpath; for example, Gradle users can add the optimizer artifact or project dependency to the <code>aotPlugins</code> configuration.</p>
 </div>
@@ -474,6 +502,26 @@ public class MyResourceGenerator implements AOTCodeGenerator {
         });
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@AOTModule(
+  id = MyResourceGenerator.ID,
+  options = Array(
+    new Option(key = "greeter.message", sampleValue = "Hello, world!", description = "The message to write")
+  )
+)
+class MyResourceGenerator extends AOTCodeGenerator:
+
+  override def generate(context: AOTContext): Unit =
+    context.registerGeneratedResource("hello.txt", file =&gt;
+      val message = context.getConfiguration.mandatoryValue("greeter.message")
+      java.nio.file.Files.writeString(file.toPath, message)
+    )
+
+object MyResourceGenerator:
+  final val ID = "my.resource.generator"</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -898,6 +946,23 @@ for (Map.Entry&lt;String, byte[]&gt; entry : result.entries().entrySet()) {
     Files.createDirectories(file.getParent());
     Files.write(file, entry.getValue());
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">val result = LogbackPrecompiler.precompile(
+  LogbackPrecompiler.Request.builder()
+    .applicationOutput(Seq(processedResources, classesDirectory).asJava)
+    .runtimeClasspath(runtimeClasspath.asJava)
+    .targetRelease(25)
+    .build()
+)
+log(result.message)
+result.warnings.asScala.foreach(warn)
+for (name, content) &lt;- result.entries.asScala do
+  val file = outputDirectory.resolve(name)
+  Files.createDirectories(file.getParent)
+  Files.write(file, content)</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1400,6 +1465,29 @@ for (ClassPathTransform.Result.Entry entry : result.entries()) {
 }
 Files.write(reportFile, report);
 List&lt;Path&gt; packaged = result.classPath();</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">val result = ClassPathTransform.run(
+  ClassPathTransform.Request.builder()
+    .classPath(runtimeClasspath.asJava)
+    .outputDirectory(outputDirectory)
+    .desugarLambdas(true)
+    .stripLocalVariables(thirdPartyJars.asJava)
+    .build()
+)
+result.summary.linesIterator.foreach(log)
+result.warnings.asScala.foreach(warn)
+val report = result.entries.asScala.flatMap { entry =&gt;
+  val counts = Seq(
+    entry.path, entry.classesStripped, entry.classesUnchanged, entry.fallbacks, entry.bytesSaved,
+    entry.sitesRewritten, entry.classesGenerated, entry.sitesLeft, entry.kept.orElse("")
+  )
+  counts.mkString("\t") +: entry.notes.asScala
+}
+Files.write(reportFile, report.asJava)
+val packaged = result.classPath.asScala.toSeq</code></pre>
 </div>
 </div>
 <div class="paragraph">
