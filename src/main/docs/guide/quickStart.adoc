@@ -95,7 +95,7 @@ New capabilities will be included as part of AOT development.
 At the core of AOT optimizations is a _code generator_.
 A code generator needs to implement the `AOTCodeGenerator` interface and be annotated with `@AOTModule`.
 
-The implementation class should be compiled from the regular Java source root of an AOT optimizer module, for example `src/main/java`.
+The implementation class should be compiled from the regular source root of an AOT optimizer module, for example `src/main/java` for Java or `src/main/scala` for Scala.
 Register the generator with Java's `ServiceLoader` mechanism by adding its fully qualified class name to `src/main/resources/META-INF/services/io.micronaut.aot.core.AOTCodeGenerator`.
 Build tool integrations load optimizer modules from the AOT optimizer classpath; for example, Gradle users can add the optimizer artifact or project dependency to the `aotPlugins` configuration.
 

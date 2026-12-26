@@ -9,7 +9,7 @@ pluginManagement {
 }
 
 plugins {
-    id("io.micronaut.build.shared.settings") version "8.2.10"
+    id("io.micronaut.build.shared.settings") version "8.4.0"
 }
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
@@ -25,6 +25,7 @@ include("aot-bytecode")
 include("aot-logback")
 include("aot-service-index")
 include("doc-examples:example-java")
+include("doc-examples:example-scala")
 
 micronautBuild {
     importMicronautCatalog()
