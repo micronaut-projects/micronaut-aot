@@ -64,15 +64,15 @@ This is how the AOT compiler will "know" about particular application context cu
 Therefore, it is critical to understand that the AOT compiler cannot figure out arbitrary application context customizations.
 For example, in the following code:
 
-snippet::example.opaque.Application[project-base="doc-examples/example", source="main", indent="0", tags="class", languages="java,typescript"]
+snippet::example.opaque.Application[project-base="doc-examples/example", source="main", indent="0", tags="class", languages="java,scala,typescript"]
 
 there's an `environmentPropertySource()` call which is _opaque_ to the AOT compiler: it cannot know that the application is configured that way (for this it would actually have to _start_ the application and perform runtime interception which would be too expensive or impossible).
 
 Therefore, all customizations need to be done using a different pattern:
 
-[.lang-java]
+[.lang-java.lang-scala]
 --
-snippet::example.configurer.Application[project-base="doc-examples/example", source="main", indent="0", tags="class", languages="java"]
+snippet::example.configurer.Application[project-base="doc-examples/example", source="main", indent="0", tags="class", languages="java,scala"]
 --
 
 [.lang-typescript]
@@ -105,7 +105,7 @@ New capabilities will be included as part of AOT development.
 At the core of AOT optimizations is a _code generator_.
 A code generator needs to implement the `AOTCodeGenerator` interface and be annotated with `@AOTModule`.
 
-The implementation class should be compiled from the regular Java source root of an AOT optimizer module, for example `src/main/java`.
+The implementation class should be compiled from the regular source root of an AOT optimizer module, for example `src/main/java` for Java or `src/main/scala` for Scala.
 Register the generator with Java's `ServiceLoader` mechanism by adding its fully qualified class name to `src/main/resources/META-INF/services/io.micronaut.aot.core.AOTCodeGenerator`.
 Build tool integrations load optimizer modules from the AOT optimizer classpath; for example, Gradle users can add the optimizer artifact or project dependency to the `aotPlugins` configuration.
 

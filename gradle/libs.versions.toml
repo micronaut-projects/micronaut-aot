@@ -1,6 +1,9 @@
 [versions]
 javapoet = "1.13.0"
 micronaut = "5.2.23"
+micronaut-scala = "1.0.0-M3"
+# The compiler plugin of Micronaut Scala is published once per Scala version, so this must be a version it supports
+scala = "3.9.0"
 micronaut-picocli = "6.1.0"
 # The Micronaut platform of the class path corpus that aot-bytecode's classPathCorpusTest transforms: the one
 # micronaut-runner's sample applications use, so that its counts compare with micronaut-runner's.
@@ -19,6 +22,11 @@ service-index-legacy-micronaut-core = "5.2.23"
 
 [libraries]
 micronaut-core = { module = 'io.micronaut:micronaut-core-bom', version.ref = 'micronaut' }
+
+# Scala
+micronaut-runtime-scala = { module = "io.micronaut.scala:micronaut-runtime-scala", version.ref = "micronaut-scala" }
+scala3-library = { module = "org.scala-lang:scala3-library_3", version.ref = "scala" }
+
 javapoet = { module = "com.squareup:javapoet", version.ref = "javapoet" }
 micronaut-picocli = { module = "io.micronaut.picocli:micronaut-picocli-bom", version.ref = "micronaut-picocli" }
 corpus-micronaut-platform = { module = "io.micronaut.platform:micronaut-platform", version.ref = "corpus-micronaut-platform" }
