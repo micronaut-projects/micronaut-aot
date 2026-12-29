@@ -51,6 +51,8 @@ val serviceIndexLogging: Configuration = configurations.create("serviceIndexLogg
 val legacyCore: Configuration = configurations.create("legacyCore") {
     isCanBeConsumed = false
     isTransitive = false
+    // The version matters: a micronaut-core built from source must not replace it
+    resolutionStrategy.useGlobalDependencySubstitutionRules.set(false)
 }
 
 dependencies {

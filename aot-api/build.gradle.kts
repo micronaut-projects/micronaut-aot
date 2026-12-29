@@ -21,4 +21,7 @@ description = "Micronaut AOT API, for integration in build/CLI tools"
 
 dependencies {
     implementation(projects.micronautAotCore)
+
+    // The version of the JUnit launcher that the build plugin adds
+    testRuntimeOnly(platform(mnTest.boms.junit))
 }
